@@ -4,9 +4,9 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="light dark"/>
-<meta name="description" content="Diário de Produção - UB. Gerencie pedidos de costura no celular ou PC, cada usuário com o próprio Google Drive."/>
+<meta name="description" content="Diário de Produção - UB — versão fora do Muse. Gerencie pedidos de costura no celular ou PC, cada usuário com o próprio Google Drive."/>
 <link rel="icon" href="data:,"/>
-<title>Diário de Produção - UB</title>
+<title>Diário de Produção - UB • Fora do Muse</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -111,7 +111,7 @@ details{border:1px solid var(--line);border-radius:14px;padding:12px 14px;backgr
 <div class="card"><h3>Tema</h3><p class="small muted">Padrão: automático pelo sistema.</p><div class="seg mt"><button id="theme-auto" onclick="setTheme('auto')">Automático</button><button id="theme-light" onclick="setTheme('light')">Claro</button><button id="theme-dark" onclick="setTheme('dark')">Escuro</button></div></div>
 <div class="card"><h3>Compartilhar com colegas e gerentes</h3><ol><li>Publique esta página e compartilhe o <strong>link público</strong> — não compartilhe seu login do Google.</li><li>Gerentes: compartilhe a planilha do pedido no Drive como <strong>Leitor</strong>.</li><li>Colega que lança: compartilhe a mesma planilha como <strong>Editor</strong>; ele abre o app pelo link, conecta o Drive dele e importa a mesma planilha.</li><li>Para mandar só o resultado: no Resumo use <strong>Compartilhar</strong> ou <strong>Baixar CSV</strong>.</li></ol></div>
 <div class="card" id="hostCard"><h3>📄 Arquivo HTML do app — para usar fora do Muse</h3><p class="small" style="line-height:1.6">Este app <strong>já é um único arquivo <code>.html</code></strong>. Baixe ele aqui e abra direto no navegador do celular ou do PC — <strong>o usuário final não precisa abrir esta página no Muse</strong>, nem ter conta no Muse. Você pode também publicar esse mesmo arquivo num endereço público e mandar só o link para a equipe.</p><div class="row wrapf mt"><button class="btn orange" onclick="downloadThisPage()">⬇️ Baixar o app (.html)</button><button class="btn soft" onclick="exportBackup()">Exportar backup dos pedidos (JSON)</button><label class="btn soft" style="margin:0">Importar backup<input type="file" accept=".json,application/json" class="hidden" onchange="importBackup(event)"></label></div><details class="mt"><summary>Como publicar o arquivo para a equipe abrir pelo link</summary><ol><li>Baixe o arquivo <code>.html</code> com o botão acima.</li><li>Arraste ele em <strong>app.netlify.com/drop</strong> (Netlify Drop) — ou suba no GitHub Pages / Vercel. Você recebe um link público.</li><li>Mande <strong>só esse link</strong> (ou o próprio arquivo) para colegas e gerentes. Cada um abre no Android, iPhone, Windows ou Mac e, se quiser, usa “Adicionar à tela inicial”.</li><li>Para o Drive funcionar nesse endereço, o Client ID do Google Cloud precisa ter esse endereço cadastrado como origem autorizada, e os e-mails da equipe precisam estar em Test users.</li><li>Compartilhe a planilha, não a conta: gerentes = Leitor no Drive; colega que lança = Editor na mesma planilha.</li></ol></details></div>
-<div class="card"><h3>Sobre</h3><p class="small muted">Diário de Produção - UB • Versão 2.8.0 — arquivo HTML único, fora do Muse<br>Sem servidor próprio. Os pedidos ficam salvos neste aparelho; a planilha de cada pedido é criada no Google Drive e importada aqui.</p><div class="row wrapf mt"><button class="btn danger" onclick="clearAll()">Apagar pedidos deste aparelho</button></div></div>
+<div class="card"><h3>Sobre</h3><p class="small muted">Diário de Produção - UB • Versão 2.8.1 — arquivo HTML único, fora do Muse<br>Sem servidor próprio. Os pedidos ficam salvos neste aparelho; a planilha de cada pedido é criada no Google Drive e importada aqui.</p><div class="row wrapf mt"><button class="btn danger" onclick="clearAll()">Apagar pedidos deste aparelho</button></div></div>
 </section>
 </main>
 <input type="file" id="orderPhotoInput" accept="image/*" class="hidden" onchange="handleOrderPhoto(event)">
@@ -277,7 +277,7 @@ function disconnectDrive(){if(state.drive.token&&window.google&&google.accounts&
 function extractFileId(s){if(!s)return'';var m=s.match(/\/d\/([a-zA-Z0-9_-]{10,})/);if(m)return m[1];m=s.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);if(m)return m[1];return s.trim()}
 function authFetch(url,opts){opts=opts||{};opts.headers=Object.assign({},opts.headers||{},{Authorization:'Bearer '+state.drive.token});return fetch(url,opts)}
 function normName(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim().replace(/\s+/g,' ')}
-function isBoxName(s){var n=normName(s);return n==='EM CAIXA'||n==='BOLSA EM CAIXA'||n==='UNIDADES EM CAIXA'||n==='UNIDADES EM CAIXAS'}
+function isBoxName(s){return normName(s).indexOf('CAIXA')>=0}
 function displayOpName(s){return isBoxName(s)?'EM CAIXA':String(s||'').trim()}
 function parseNum(v){if(v==null||v==='')return null;if(typeof v==='number')return v;var t=String(v).trim().replace(/\s/g,'');if(!t)return null;if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))t=t.replace(/\./g,'').replace(',','.');else t=t.replace(',','.');var n=parseFloat(t);return isNaN(n)?null:n}
 function colLetter(n){var t='';while(n>0){var m=(n-1)%26;t=String.fromCharCode(65+m)+t;n=Math.floor((n-1)/26)}return t}
@@ -292,9 +292,9 @@ if(qty&&ops.length&&ok>=Math.max(1,ops.length-2))return{ops:ops,qty:qty,real:tru
 return parseSheetRows(rows)}
 function parseMochilaRows(rows){
 rows=rows||[];var headerIdx=4;var hasHeader=false;
-for(var i=0;i<Math.min(rows.length,12);i++){if(normName(rows[i]&&rows[i][0]).indexOf('OPERACAO')===0&&normName(rows[i]&&rows[i][1]).indexOf('COSTUREIRA')===0){headerIdx=i;hasHeader=true;break}}
+for(var i=0;i<Math.min(rows.length,20);i++){if(normName(rows[i]&&rows[i][0]).indexOf('OPERAC')>=0&&normName(rows[i]&&rows[i][1]).indexOf('COSTUREIR')>=0){headerIdx=i;hasHeader=true;break}}
 var dateCols=[];var header=rows[headerIdx]||[];
-for(var c=2;c<header.length;c++){var key=headerDateKey(header[c]);if(!key)break;dateCols.push({col:c+1,key:key})}
+for(var c=2;c<header.length;c++){var key=headerDateKey(header[c]);if(key)dateCols.push({col:c+1,key:key})}
 var blocks=[];
 for(var r=0;r<rows.length;r++){var a=String((rows[r]||[])[0]||'').trim();var na=normName(a);
 if(!a||na==='TOTAL:'||na==='TOTAL DIA:'||na.indexOf('PRODUTO')===0||na.indexOf('QTD')===0||na.indexOf('OPERACAO')===0||a===']')continue;
@@ -311,17 +311,16 @@ var ops=mochila.blocks.map(function(b){var done=0;b.seamRows.forEach(function(sr
 return{ops:ops,qty:mochila.qty||0}}
 function validateProductionSheet(parsed,mochila,allowMochilaOnly){
 var reasons=[];parsed=parsed||{ops:[],qty:0};mochila=mochila||{blocks:[],dateCols:[]};
-var mochilaStrong=!!(mochila.hasHeader&&mochila.dateCols.length>=1&&mochila.blocks.length>=3&&mochila.blocks.some(function(b){return isBoxName(b.sheetName)}));
-if(!parsed.real&&!(allowMochilaOnly&&mochilaStrong&&parsed.qty>0))reasons.push('a aba Resumo não está no padrão de produção (meta na célula B1 e, a partir da linha 3, operação | feito | falta somando a meta)');
-if(parsed.ops.length<3)reasons.push('o Resumo tem menos de 3 operações');
-if(!parsed.ops.some(function(x){return isBoxName(x.sheetName||x.name)}))reasons.push('não tem a operação EM CAIXA (BOLSA EM CAIXA)');
+var boxInResumo=parsed.ops.some(function(x){return isBoxName(x.sheetName||x.name)});
+var boxInDetail=mochila.blocks.some(function(b){return isBoxName(b.sheetName)});
+var detailStrong=!!(mochila.hasHeader&&mochila.blocks.length>=2);
+if(!parsed.real&&!(detailStrong&&parsed.qty>0))reasons.push('a aba Resumo não está no padrão de produção (meta na célula B1 e, a partir da linha 3, operação | feito | falta somando a meta)');
+if(parsed.ops.length<2)reasons.push('o Resumo tem menos de 2 operações');
+if(!boxInResumo&&!boxInDetail)reasons.push('não tem a operação de caixa (EM CAIXA)');
 if(!mochila.hasHeader)reasons.push('não tem a aba de detalhe com o cabeçalho Operação | Costureira');
-if(mochila.dateCols.length<1)reasons.push('a aba de detalhe não tem colunas de data (dd/mm)');
-if(mochila.blocks.length<3)reasons.push('a aba de detalhe tem menos de 3 blocos de operação');
-var seamCount=0;mochila.blocks.forEach(function(b){b.seamRows.forEach(function(sr){if(sr.name)seamCount++})});
-if(seamCount<1)reasons.push('a aba de detalhe não tem costureiras nos blocos');
+if(mochila.blocks.length<2)reasons.push('a aba de detalhe tem menos de 2 blocos de operação');
 if(parsed.ops.length&&mochila.blocks.length){var match=parsed.ops.filter(function(x){return mochila.blocks.some(function(b){return normName(b.sheetName)===normName(x.sheetName||x.name)||(isBoxName(x.sheetName||x.name)&&isBoxName(b.sheetName))})}).length;
-if(match/parsed.ops.length<0.7)reasons.push('as operações do Resumo não batem com os blocos da aba de detalhe')}
+if(match<2||match/parsed.ops.length<0.5)reasons.push('as operações do Resumo não batem com os blocos da aba de detalhe')}
 return{ok:reasons.length===0,reasons:reasons}}
 function rebuildGlobals(){askConfirm('rebuildGlobals','Reorganizar as listas a partir dos pedidos atuais? Apague antes o pedido importado errado, se houver.',function(){
 state.globalSeamstresses=[];state.globalOperations=[];
@@ -367,6 +366,7 @@ try{var meta=await fetchSheetMeta(id);
 var resumoRows=(await authJson(sheetValuesUrl(id,meta.resumo.title,'A1:G60'))).values||[];
 var mochilaRows=meta.mochila?((await authJson(sheetValuesUrl(id,meta.mochila.title,'A1:BU220'))).values||[]):[];
 var mochila=parseMochilaRows(mochilaRows);
+if(!mochila.hasHeader){for(var si=0;si<meta.sheets.length;si++){var sh=meta.sheets[si];if(sh===meta.resumo||sh===meta.mochila||normName(sh.title)==='FOTO')continue;var altRows=(await authJson(sheetValuesUrl(id,sh.title,'A1:BU220'))).values||[];var alt=parseMochilaRows(altRows);if(alt.hasHeader&&alt.blocks.length>=mochila.blocks.length){mochila=alt;meta.mochila=sh;break}}}
 var parsed=parseResumoRows(resumoRows);
 var check=validateProductionSheet(parsed,mochila,false);
 if(!check.ok){msg.textContent='Essa planilha não parece ser de controle de produção, então não importei nada: '+check.reasons.join('; ')+'. Confira se escolheu a planilha certa.';toast('Planilha recusada: não é de controle de produção');return}
@@ -410,7 +410,7 @@ var back=(await authJson(sheetValuesUrl(o.driveFileId,title,colLetter(dateCol)+s
 var written=parseNum(back[0]&&back[0][0])||0;
 if(written!==qty)throw new Error('gravei em '+cell+', mas ao reler veio '+written+' em vez de '+qty);
 return{previousValue:previous,cell:cell,inserted:inserted}}
-function importFromFile(){var f=$('fileInput').files[0];var prev=$('filePreview');if(!f){toast('Selecione o arquivo .xlsx ou .csv');return}if(!window.XLSX){toast('Leitor de planilhas ainda carregando — tente de novo');return}var r=new FileReader();r.onload=function(){try{var wb=XLSX.read(new Uint8Array(r.result),{type:'array',cellDates:true});var resumoName=wb.SheetNames.find(function(s){return normName(s)==='RESUMO'})||wb.SheetNames[0];var mochilaName=wb.SheetNames.find(function(s){return normName(s)==='MOCHILA P'});var rows=XLSX.utils.sheet_to_json(wb.Sheets[resumoName],{header:1,raw:true,defval:''});var mochilaRows=mochilaName?XLSX.utils.sheet_to_json(wb.Sheets[mochilaName],{header:1,raw:true,defval:''}):[];var mochila=parseMochilaRows(mochilaRows);var parsed=parseResumoRows(rows);if(!parsed.ops.length)parsed=parsedFromMochila(mochila);var check=validateProductionSheet(parsed,mochila,true);if(!check.ok){prev.innerHTML='<div class="notice amber"><strong>Esse arquivo não parece ser uma planilha de controle de produção</strong>, então não importei nada: '+esc(check.reasons.join('; '))+'. Confira se escolheu o arquivo certo.</div>';return}window._pendingImport={name:f.name.replace(/\.(xlsx|xls|csv)$/i,''),parsed:parsed,mochila:mochila};prev.innerHTML='<div class="notice teal"><strong>Prévia:</strong><br>'+parsed.ops.map(function(x){return '• '+esc(x.name)+': '+fmt(x.done)+' feito(s)'}).join('<br>')+'<br>Quantidade detectada: <strong>'+fmt(parsed.qty)+'</strong><br><span class="small">Importando por arquivo, os lançamentos ficam só neste aparelho. Para gravar na planilha, importe pelo Google Drive.</span></div><button class="btn orange mt" style="width:100%" onclick="confirmFileImport()">Confirmar importação</button>'}catch(e){prev.innerHTML='<div class="notice amber">Não consegui interpretar este arquivo: '+esc(e.message)+'</div>'}};r.readAsArrayBuffer(f)}
+function importFromFile(){var f=$('fileInput').files[0];var prev=$('filePreview');if(!f){toast('Selecione o arquivo .xlsx ou .csv');return}if(!window.XLSX){toast('Leitor de planilhas ainda carregando — tente de novo');return}var r=new FileReader();r.onload=function(){try{var wb=XLSX.read(new Uint8Array(r.result),{type:'array',cellDates:true});var resumoName=wb.SheetNames.find(function(s){return normName(s)==='RESUMO'})||wb.SheetNames[0];var mochilaName=wb.SheetNames.find(function(s){return normName(s)==='MOCHILA P'})||wb.SheetNames.find(function(s){return s!==resumoName&&normName(s)!=='FOTO'});var rows=XLSX.utils.sheet_to_json(wb.Sheets[resumoName],{header:1,raw:true,defval:''});var mochilaRows=mochilaName?XLSX.utils.sheet_to_json(wb.Sheets[mochilaName],{header:1,raw:true,defval:''}):[];var mochila=parseMochilaRows(mochilaRows);var parsed=parseResumoRows(rows);if(!parsed.ops.length)parsed=parsedFromMochila(mochila);var check=validateProductionSheet(parsed,mochila,true);if(!check.ok){prev.innerHTML='<div class="notice amber"><strong>Esse arquivo não parece ser uma planilha de controle de produção</strong>, então não importei nada: '+esc(check.reasons.join('; '))+'. Confira se escolheu o arquivo certo.</div>';return}window._pendingImport={name:f.name.replace(/\.(xlsx|xls|csv)$/i,''),parsed:parsed,mochila:mochila};prev.innerHTML='<div class="notice teal"><strong>Prévia:</strong><br>'+parsed.ops.map(function(x){return '• '+esc(x.name)+': '+fmt(x.done)+' feito(s)'}).join('<br>')+'<br>Quantidade detectada: <strong>'+fmt(parsed.qty)+'</strong><br><span class="small">Importando por arquivo, os lançamentos ficam só neste aparelho. Para gravar na planilha, importe pelo Google Drive.</span></div><button class="btn orange mt" style="width:100%" onclick="confirmFileImport()">Confirmar importação</button>'}catch(e){prev.innerHTML='<div class="notice amber">Não consegui interpretar este arquivo: '+esc(e.message)+'</div>'}};r.readAsArrayBuffer(f)}
 function confirmFileImport(){if(!window._pendingImport)return;var p=window._pendingImport;var o=buildOrder(p.name,p.parsed,'',p.mochila);o=upsertImportedOrder(o,buildSheetLaunches(o,p.mochila));window._pendingImport=null;toast('Pedido importado do arquivo');openOrder(o.id)}
 /* ---------- CLIENT ID EMBUTIDO + SALVAMENTO NO APARELHO ---------- */
 /* Client ID embutido por quem publica: cada colega só toca em "Conectar com Google".
